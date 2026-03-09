@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Yến Nhi! 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#FFBB33;--coral:#FF7B7B;--rose:#FF5A9E;--deep:#1C0A35;--accent:#FFE55C;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--deep);font-family:'DM Sans',sans-serif;width:100vw;cursor:pointer;}
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:200;}
+#bg-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+/* ── FLOATERS ── */
+.floater{position:fixed;pointer-events:none;animation:floatUp linear forwards;opacity:0;z-index:6;}
+@keyframes floatUp{
+  0%  {transform:translateY(0) scale(0) rotate(-8deg);opacity:0;}
+  10% {opacity:1;transform:translateY(-28px) scale(1) rotate(4deg);}
+  85% {opacity:.6;}
+  100%{transform:translateY(-300px) rotate(18deg) scale(.4);opacity:0;}
+}
+
+/* ══ INTRO ══ */
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;transition:opacity .7s ease,transform .7s ease;}
+#intro.hidden{opacity:0;transform:scale(1.05);pointer-events:none;}
+.intro-sub{font-family:'Playfair Display',serif;font-size:clamp(15px,3vw,20px);color:var(--gold);letter-spacing:2px;opacity:.85;text-align:center;padding:0 20px;}
+.tap-ripple{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,187,51,.22),transparent 70%);display:flex;align-items:center;justify-content:center;position:relative;animation:pulse 2s ease-in-out infinite;margin:36px 0 0;}
+.tap-ripple::before,.tap-ripple::after{content:'';position:absolute;border-radius:50%;border:2px solid rgba(255,187,51,.45);animation:ripple 2.2s ease-out infinite;}
+.tap-ripple::after{animation-delay:.8s;}
+@keyframes ripple{0%{width:80px;height:80px;opacity:1}100%{width:230px;height:230px;opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.tap-emoji{font-size:60px;z-index:1;}
+.intro-hint{margin-top:26px;color:rgba(255,255,255,.45);font-size:12px;letter-spacing:5px;text-transform:uppercase;animation:blink 1.8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ══ STORY ══ */
+#story{position:fixed;inset:0;z-index:12;opacity:0;pointer-events:none;transition:opacity .6s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px 72px;}
+#story.active{opacity:1;pointer-events:all;}
+#story.out{opacity:0;pointer-events:none;}
+#slide-inner{display:flex;align-items:center;gap:clamp(24px,5vw,60px);width:min(860px,94vw);animation:slideIn .5s cubic-bezier(.34,1.1,.64,1) both;}
+@keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.story-photo-wrap{flex-shrink:0;width:clamp(165px,30vw,300px);height:clamp(165px,30vw,300px);position:relative;}
+.story-photo-ring{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(var(--gold),var(--coral),var(--rose),#A78BFA,var(--accent),var(--gold));animation:spin 4s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.story-photo-inner{position:absolute;inset:5px;border-radius:50%;background:#2A0F45;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.story-photo-inner img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.story-text-wrap{flex:1;text-align:left;}
+.story-slide-num{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:rgba(255,187,51,.5);margin-bottom:14px;}
+.story-body{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(15px,2.3vw,22px);line-height:1.9;color:rgba(255,255,255,.92);min-height:80px;}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--gold);vertical-align:text-bottom;margin-left:2px;animation:blink2 .65s step-end infinite;}
+@keyframes blink2{0%,100%{opacity:1}50%{opacity:0}}
+#slide-hint{margin-top:28px;font-size:11px;letter-spacing:5px;text-transform:uppercase;color:rgba(255,255,255,.38);opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s;display:flex;align-items:center;gap:10px;user-select:none;}
+#slide-hint.show{opacity:1;visibility:visible;transition:opacity .6s,visibility 0s 0s;}
+#slide-hint::after{content:'›';font-size:20px;color:rgba(255,187,51,.6);animation:nudge 1.2s ease-in-out infinite;}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+#story-dots{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:13;}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s;}
+.dot.active{background:var(--gold);transform:scale(1.4);}
+
+/* ══ FINAL CARD ══ */
+#card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .8s ease .1s;overflow:hidden;}
+#card.visible{opacity:1;pointer-events:all;}
+.orb{position:absolute;border-radius:50%;filter:blur(65px);animation:drift linear infinite;opacity:.38;pointer-events:none;}
+.orb1{width:360px;height:360px;background:var(--coral);top:-110px;left:-130px;animation-duration:20s;}
+.orb2{width:290px;height:290px;background:var(--gold);bottom:-90px;right:-100px;animation-duration:25s;animation-delay:-9s;}
+.orb3{width:200px;height:200px;background:var(--rose);top:38%;right:1%;animation-duration:17s;animation-delay:-4s;}
+.orb4{width:170px;height:170px;background:#A78BFA;top:8%;left:3%;animation-duration:21s;animation-delay:-2s;}
+@keyframes drift{0%{transform:translate(0,0)scale(1)}33%{transform:translate(28px,-22px)scale(1.09)}66%{transform:translate(-18px,24px)scale(.94)}100%{transform:translate(0,0)scale(1)}}
+
+.card-inner{position:relative;z-index:2;width:min(960px,96vw);padding:0 clamp(16px,3vw,40px);display:flex;flex-direction:row;align-items:center;justify-content:center;height:100vh;gap:clamp(24px,4vw,56px);}
+.card-photo-col{flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.card-text-col{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-width:0;}
+.card-text-col .hb-label{text-align:left;}
+.card-text-col .hb-main{text-align:left;}
+.card-text-col .hb-to{text-align:left;white-space:normal;}
+.card-text-col .divider{margin:clamp(8px,1.5vh,16px) 0;}
+.card-text-col .message-box{width:100%;}
+
+.el{opacity:0;transform:translateY(20px);transition:all .65s cubic-bezier(.34,1.56,.64,1);}
+.el.show{opacity:1;transform:translateY(0);}
+.el-scale{opacity:0;transform:scale(.68) rotate(-5deg);transition:all .72s cubic-bezier(.34,1.56,.64,1);}
+.el-scale.show{opacity:1;transform:scale(1) rotate(0);}
+.hb-label{font-size:10px;letter-spacing:7px;text-transform:uppercase;color:var(--gold);opacity:.9;margin-bottom:clamp(4px,1vh,10px);}
+.hb-main{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(38px,9vh,96px);line-height:1.06;padding-bottom:4px;background:linear-gradient(135deg,#FFE55C 0%,#FF7B7B 55%,#FF5A9E 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:clamp(2px,.5vh,6px);overflow:visible;}
+.hb-to{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(20px,4.5vh,50px);white-space:nowrap;color:#fff;letter-spacing:-.5px;}
+.name-tag{color:var(--accent);}
+.divider{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:clamp(8px,1.5vh,16px) auto;transition:width .9s ease .5s;}
+.divider.show{width:200px;}
+.photo-wrap{width:clamp(200px,28vh,380px);height:clamp(200px,28vh,380px);margin:0;position:relative;flex-shrink:0;}
+.photo-ring{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--gold),var(--coral),var(--rose),#A78BFA,var(--accent),var(--gold));animation:spin 3.5s linear infinite;}
+.photo-inner{position:absolute;inset:4px;border-radius:50%;background:var(--deep);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.photo-inner img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.message-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:clamp(10px,1.5vh,18px) 20px;backdrop-filter:blur(10px);box-shadow:0 8px 40px rgba(0,0,0,.25);width:100%;}
+.message-text{font-size:clamp(12px,1.7vh,15px);line-height:1.8;color:rgba(255,255,255,.85);font-weight:300;}
+
+/* ══ CAKE SECTION ══ */
+.cake-section{
+  margin-top:clamp(10px,1.5vh,18px);
+  width:100%;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;transform:translateY(16px);
+  transition:all .6s cubic-bezier(.34,1.56,.64,1);
+}
+.cake-section.show{opacity:1;transform:translateY(0);}
+
+/* SVG cake wrapper */
+.cake-wrap{
+  position:relative;
+  width:clamp(160px,22vh,240px);
+  height:clamp(120px,17vh,180px);
+  cursor:default;
+}
+.cake-wrap svg{width:100%;height:100%;overflow:visible;}
+
+/* flame layers */
+.flame-outer{animation:flicker1 .4s ease-in-out infinite alternate;}
+.flame-inner{animation:flicker2 .3s ease-in-out infinite alternate;}
+@keyframes flicker1{0%{transform:scaleX(1) scaleY(1) translateY(0)}100%{transform:scaleX(.85) scaleY(1.1) translateY(-2px)}}
+@keyframes flicker2{0%{transform:scaleX(1) scaleY(1)}100%{transform:scaleX(.75) scaleY(1.15) translateY(-1px)}}
+.candle-group{transform-origin:center bottom;}
+.candle-group.blown .flame-outer,.candle-group.blown .flame-inner{display:none;}
+
+
+.smoke-trail{display:none !important;}
+
+/* blow button */
+.blow-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 20px;border:none;border-radius:999px;cursor:pointer;
+  background:linear-gradient(135deg,var(--rose),var(--gold));
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  letter-spacing:1px;box-shadow:0 4px 18px rgba(255,90,158,.4);
+  transition:transform .15s,box-shadow .15s;
+  position:relative;overflow:hidden;
+}
+.blow-btn:active{transform:scale(.95);}
+.blow-btn:disabled{opacity:.5;cursor:default;transform:none;}
+.blow-btn .btn-icon{font-size:18px;}
+
+/* blown message */
+.blown-msg{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(13px,1.8vh,17px);color:var(--accent);
+  opacity:0;transform:translateY(8px);
+  transition:all .6s ease;
+  margin-top:2px;
+}
+.blown-msg.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="intro-sub">✨ Có một điều đặc biệt đang chờ ✨</div>
+  <div class="tap-ripple"><span class="tap-emoji">🎂</span></div>
+  <div class="intro-hint">Chạm để mở</div>
+</div>
+
+<!-- STORY -->
+<div id="story">
+  <div id="slide-inner">
+    <div class="story-photo-wrap">
+      <div class="story-photo-ring"></div>
+      <div class="story-photo-inner">
+        <img id="slide-img" src="pic1.jpg" alt="Yến Nhi" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+      </div>
+    </div>
+    <div class="story-text-wrap">
+      <div class="story-slide-num" id="slide-num">01 / 04</div>
+      <div class="story-body" id="slide-text"></div>
+      <div id="slide-hint">Chạm để tiếp tục</div>
+    </div>
+  </div>
+</div>
+<div id="story-dots"></div>
+
+<!-- CARD -->
+<div id="card">
+  <div class="orb orb1"></div><div class="orb orb2"></div>
+  <div class="orb orb3"></div><div class="orb orb4"></div>
+  <div class="card-inner">
+    <!-- LEFT -->
+    <div class="card-photo-col">
+      <div class="el-scale" id="e5" style="transition-delay:.52s">
+        <div class="photo-wrap">
+          <div class="photo-ring"></div>
+          <div class="photo-inner">
+            <img src="lastpic.jpg" alt="Yến Nhi" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- RIGHT -->
+    <div class="card-text-col">
+      <div class="el hb-label" id="e1">✦ Chúc Mừng Sinh Nhật ✦</div>
+      <div class="el hb-main"  id="e2" style="transition-delay:.15s">Happy<br>Birthday</div>
+      <div class="el hb-to"    id="e3" style="transition-delay:.3s"><span class="name-tag">Nguyễn Võ Yến Nhi</span> 🎉</div>
+      <div class="divider"     id="e4"></div>
+      <div class="el message-box" id="e6" style="transition-delay:.72s">
+        <p class="message-text">
+          🌟 Chúc chị tuổi mới tràn đầy niềm vui, sức khỏe, được trọn vẹn với mọi điều tốt đẹp nhất.<br>
+          by KLy with love 💖
+        </p>
+      </div>
+
+      <!-- CAKE -->
+      <div class="cake-section" id="cake-section">
+        <!-- SVG Cake with 3 candles -->
+        <div class="cake-wrap">
+          <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+            <!-- cake base bottom tier -->
+            <ellipse cx="120" cy="158" rx="88" ry="12" fill="#c0392b" opacity=".6"/>
+            <rect x="32" y="118" width="176" height="42" rx="8" fill="#e74c3c"/>
+            <rect x="32" y="118" width="176" height="14" rx="4" fill="#ff6b81"/>
+            <!-- frosting drips bottom -->
+            <path d="M45 118 Q52 108 59 118 Q66 108 73 118 Q80 108 87 118 Q94 108 101 118 Q108 108 115 118 Q122 108 129 118 Q136 108 143 118 Q150 108 157 118 Q164 108 171 118 Q178 108 185 118 Q192 108 199 118" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+            <!-- middle tier -->
+            <ellipse cx="120" cy="118" rx="72" ry="10" fill="#9b59b6" opacity=".5"/>
+            <rect x="48" y="82" width="144" height="38" rx="7" fill="#8e44ad"/>
+            <rect x="48" y="82" width="144" height="12" rx="4" fill="#a569bd"/>
+            <!-- frosting drips middle -->
+            <path d="M58 82 Q65 73 72 82 Q79 73 86 82 Q93 73 100 82 Q107 73 114 82 Q121 73 128 82 Q135 73 142 82 Q149 73 156 82 Q163 73 170 82 Q177 73 184 82" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".65"/>
+            <!-- top tier -->
+            <ellipse cx="120" cy="82" rx="52" ry="8" fill="#e67e22" opacity=".5"/>
+            <rect x="68" y="52" width="104" height="32" rx="6" fill="#e67e22"/>
+            <rect x="68" y="52" width="104" height="10" rx="4" fill="#f39c12"/>
+            <!-- frosting drips top -->
+            <path d="M76 52 Q83 44 90 52 Q97 44 104 52 Q111 44 118 52 Q125 44 132 52 Q139 44 146 52 Q153 44 160 52" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+            <!-- decorations -->
+            <circle cx="80" cy="100" r="4" fill="#FFE55C"/>
+            <circle cx="120" cy="103" r="4" fill="#FF7B7B"/>
+            <circle cx="160" cy="100" r="4" fill="#A78BFA"/>
+            <circle cx="90"  cy="135" r="3.5" fill="#34D399"/>
+            <circle cx="150" cy="135" r="3.5" fill="#60A5FA"/>
+            <circle cx="120" cy="138" r="3.5" fill="#FFE55C"/>
+
+            <!-- CANDLE 1 (left) -->
+            <g class="candle-group" id="candle1">
+              <rect x="85" y="28" width="10" height="26" rx="3" fill="#F9A8D4"/>
+              <rect x="85" y="28" width="10" height="8"  rx="2" fill="#FBCFE8" opacity=".7"/>
+              <!-- wick -->
+              <line x1="90" y1="28" x2="90" y2="22" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+              <!-- flame outer -->
+              <ellipse class="flame-outer" cx="90" cy="17" rx="5" ry="8" fill="#FFBB33" opacity=".9" style="transform-origin:90px 25px"/>
+              <!-- flame inner -->
+              <ellipse class="flame-inner" cx="90" cy="18" rx="2.5" ry="4.5" fill="#fff" opacity=".85" style="transform-origin:90px 25px"/>
+              <!-- smoke -->
+              <path class="smoke-trail" d="M90 22 Q87 14 90 8 Q93 2 90 -4" fill="none" stroke="rgba(200,200,200,0.7)" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- CANDLE 2 (center) -->
+            <g class="candle-group" id="candle2">
+              <rect x="115" y="24" width="10" height="30" rx="3" fill="#A78BFA"/>
+              <rect x="115" y="24" width="10" height="9"  rx="2" fill="#C4B5FD" opacity=".7"/>
+              <line x1="120" y1="24" x2="120" y2="18" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+              <ellipse class="flame-outer" cx="120" cy="12" rx="5.5" ry="9" fill="#FF7B7B" opacity=".95" style="transform-origin:120px 22px"/>
+              <ellipse class="flame-inner" cx="120" cy="13" rx="2.8" ry="5"   fill="#fff" opacity=".85" style="transform-origin:120px 22px"/>
+              <path class="smoke-trail" d="M120 18 Q117 10 120 4 Q123 -2 120 -8" fill="none" stroke="rgba(200,200,200,0.7)" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- CANDLE 3 (right) -->
+            <g class="candle-group" id="candle3">
+              <rect x="145" y="28" width="10" height="26" rx="3" fill="#6EE7B7"/>
+              <rect x="145" y="28" width="10" height="8"  rx="2" fill="#A7F3D0" opacity=".7"/>
+              <line x1="150" y1="28" x2="150" y2="22" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+              <ellipse class="flame-outer" cx="150" cy="17" rx="5" ry="8" fill="#FFBB33" opacity=".9" style="transform-origin:150px 25px"/>
+              <ellipse class="flame-inner" cx="150" cy="18" rx="2.5" ry="4.5" fill="#fff" opacity=".85" style="transform-origin:150px 25px"/>
+              <path class="smoke-trail" d="M150 22 Q147 14 150 8 Q153 2 150 -4" fill="none" stroke="rgba(200,200,200,0.7)" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- blow button + message -->
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <button class="blow-btn" id="blow-btn" onclick="blowCandles()">
+            <span class="btn-icon">💨</span> Thổi nến
+          </button>
+          <div class="blown-msg" id="blown-msg">✨ Ước gì cũng thành sự thật nha! 🌟</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══ PISCES BG ══ */
+(function(){
+  const c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
+  function resize(){c.width=innerWidth;c.height=innerHeight;}resize();addEventListener('resize',resize);
+  const PISCES=[{x:.18,y:.30},{x:.23,y:.26},{x:.28,y:.23},{x:.33,y:.25},{x:.38,y:.22},{x:.42,y:.27},{x:.38,y:.31},{x:.33,y:.33},{x:.28,y:.30},{x:.55,y:.58},{x:.60,y:.54},{x:.65,y:.51},{x:.70,y:.53},{x:.75,y:.50},{x:.79,y:.55},{x:.75,y:.59},{x:.70,y:.61},{x:.65,y:.58},{x:.42,y:.40},{x:.50,y:.43},{x:.58,y:.46}];
+  const LINES=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,0],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,9],[5,18],[18,19],[19,20],[20,13]];
+  const SETS=[{ox:0,oy:0,sc:1.0,op:.65},{ox:.16,oy:.44,sc:.62,op:.42},{ox:.53,oy:.07,sc:.52,op:.38},{ox:-.07,oy:.63,sc:.48,op:.30},{ox:.67,oy:.34,sc:.44,op:.28},{ox:.30,oy:.73,sc:.56,op:.34}];
+  const stars=[];SETS.forEach(s=>PISCES.forEach((p)=>stars.push({sx:(p.x+s.ox)*c.width,sy:(p.y+s.oy)*c.height,op:s.op,phase:Math.random()*Math.PI*2,speed:.5+Math.random()*.8,size:(Math.random()*.8+.6)*s.sc,set:s})));
+  let t=0;
+  (function draw(){ctx.clearRect(0,0,c.width,c.height);t+=.016;SETS.forEach(s=>{const ss=stars.filter(x=>x.set===s);LINES.forEach(([a,b])=>{if(a>=ss.length||b>=ss.length)return;ctx.beginPath();ctx.moveTo(ss[a].sx,ss[a].sy);ctx.lineTo(ss[b].sx,ss[b].sy);ctx.strokeStyle=`rgba(180,140,255,${s.op*.28})`;ctx.lineWidth=.7;ctx.stroke();});ss.forEach(st=>{const tw=.5+.5*Math.sin(t*st.speed+st.phase),al=s.op*(.35+.65*tw),r=st.size*(1+.3*tw);const g=ctx.createRadialGradient(st.sx,st.sy,0,st.sx,st.sy,r*5);g.addColorStop(0,`rgba(210,180,255,${al})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.beginPath();ctx.arc(st.sx,st.sy,r*5,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.beginPath();ctx.arc(st.sx,st.sy,r,0,Math.PI*2);ctx.fillStyle=`rgba(255,245,255,${al})`;ctx.fill();});});requestAnimationFrame(draw);})();
+})();
+
+/* ══ CONFETTI ══ */
+const confCanvas=document.getElementById('confetti-canvas'),confCtx=confCanvas.getContext('2d');
+(function r(){confCanvas.width=innerWidth;confCanvas.height=innerHeight;})();
+addEventListener('resize',()=>{confCanvas.width=innerWidth;confCanvas.height=innerHeight;});
+const COLS=['#FFBB33','#FF7B7B','#FF5A9E','#FFE55C','#fff','#C084FC','#34D399','#60A5FA','#F9A8D4'];
+let pts=[];
+function mkP(x,y){return{x,y,vx:(Math.random()-.5)*16,vy:-(Math.random()*14+5),ay:.44,r:Math.random()*7+3,color:COLS[Math.floor(Math.random()*COLS.length)],angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.2,shape:Math.random()<.5?'r':'c',life:1};}
+function burst(x,y,n=90){for(let i=0;i<n;i++)pts.push(mkP(x,y));}
+(function loop(){confCtx.clearRect(0,0,confCanvas.width,confCanvas.height);pts=pts.filter(p=>p.life>.01);pts.forEach(p=>{p.vx*=.99;p.vy+=p.ay;p.x+=p.vx;p.y+=p.vy;p.angle+=p.spin;p.life-=.011;confCtx.save();confCtx.globalAlpha=p.life;confCtx.translate(p.x,p.y);confCtx.rotate(p.angle);confCtx.fillStyle=p.color;p.shape==='r'?confCtx.fillRect(-p.r,-p.r*.5,p.r*2,p.r):(confCtx.beginPath(),confCtx.arc(0,0,p.r*.6,0,Math.PI*2),confCtx.fill());confCtx.restore();});requestAnimationFrame(loop);})();
+
+
+
+/* ══ FLOATERS ══ */
+const NOTES=['🎵','🎶'];let floaterIv=null;
+function spawnFloater(){const h=document.createElement('div');h.className='floater';h.textContent=NOTES[Math.floor(Math.random()*2)];h.style.left=(4+Math.random()*92)+'vw';h.style.bottom='0';const dur=3.5+Math.random()*3.5;h.style.animationDuration=dur+'s';h.style.fontSize=(14+Math.random()*20)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),(dur+.5)*1000);}
+function startFloaters(){if(floaterIv)return;floaterIv=setInterval(spawnFloater,480);for(let i=0;i<3;i++)setTimeout(spawnFloater,i*200);}
+
+/* ══ BLOW CANDLES ══ */
+let candlesBlown=0;
+function blowCandles(){
+  const btn=document.getElementById('blow-btn');
+  btn.disabled=true;
+  const candles=[
+    document.getElementById('candle1'),
+    document.getElementById('candle2'),
+    document.getElementById('candle3'),
+  ];
+  // blow one by one with slight delay for drama
+  candles.forEach((c,i)=>{
+    setTimeout(()=>{
+      c.classList.add('blown');
+      // mini confetti at candle position (approximate screen center-ish)
+      const cx=innerWidth/2+(i-1)*40;
+      const cy=innerHeight*.45;
+      burst(cx,cy,22);
+      candlesBlown++;
+      if(candlesBlown===candles.length){
+        // all blown — message
+        setTimeout(()=>{
+          burst(innerWidth/2,innerHeight/2,120);
+          setTimeout(()=>burst(innerWidth*.2,innerHeight*.3,60),300);
+          setTimeout(()=>burst(innerWidth*.8,innerHeight*.3,60),500);
+          document.getElementById('blown-msg').classList.add('show');
+        },400);
+      }
+    },i*350);
+  });
+}
+
+/* ══ STORY ══ */
+const SLIDES=[
+  "Hôm nay là một ngày đặc biệt.\n25 năm trước... một ngôi sao được sinh ra và bắt đầu hành trình cuộc đời của mình.",
+  "Thật vui khi được ngắm nhìn ngôi sao đó tỏa sáng mạnh mẽ trong thế giới lấp lánh ngoài kia.",
+  "Hi vọng ngôi sao ấy sẽ luôn rực rỡ và lung linh theo cách riêng của mình ở phần còn lại của hành trình.",
+  "Thứ 3, ngày 10 tháng 3 năm 2026,\nNguyễn Võ Yến Nhi, ngôi sao trên bầu trời của em tròn 25 tuổi 💖"
+];
+let curSlide=0,typing=false,typeTimer=null,hintShown=false;
+const dotsEl=document.getElementById('story-dots');
+SLIDES.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' active':'');dotsEl.appendChild(d);});
+function updateDots(i){document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('active',j===i));}
+
+function typeText(text,el,onDone){
+  typing=true;hintShown=false;
+  const hint=document.getElementById('slide-hint');hint.classList.remove('show');
+  el.innerHTML='';
+  const cursor=document.createElement('span');cursor.className='cursor';el.appendChild(cursor);
+  const chars=[...text];let i=0;
+  function next(){
+    if(i>=chars.length){typing=false;setTimeout(()=>{hint.classList.add('show');hintShown=true;},450);onDone&&onDone();return;}
+    const ch=chars[i++];
+    if(ch==='\n')cursor.before(document.createElement('br'));
+    else cursor.before(document.createTextNode(ch));
+    typeTimer=setTimeout(next,ch==='\n'?220:ch===' '?55:28+Math.random()*28);
+  }
+  next();
+}
+
+function skipToEnd(){
+  clearTimeout(typeTimer);typing=false;
+  const el=document.getElementById('slide-text'),hint=document.getElementById('slide-hint');
+  el.innerHTML='';
+  SLIDES[curSlide].split('\n').forEach((line,i,arr)=>{el.appendChild(document.createTextNode(line));if(i<arr.length-1)el.appendChild(document.createElement('br'));});
+  hint.classList.add('show');hintShown=true;
+}
+
+function showSlide(idx){
+  curSlide=idx;updateDots(idx);
+  document.getElementById('slide-num').textContent=`0${idx+1} / 04`;
+  document.getElementById('slide-img').src=['pic1.jpg','pic2.jpg','pic3.jpg','pic4.jpg'][idx];
+  const inner=document.getElementById('slide-inner');
+  inner.style.animation='none';void inner.offsetHeight;inner.style.animation='slideIn .45s cubic-bezier(.34,1.1,.64,1) both';
+  typeText(SLIDES[idx],document.getElementById('slide-text'));
+}
+
+function handleStoryClick(){
+  if(typing){skipToEnd();return;}
+  if(!hintShown)return;
+  const next=curSlide+1;
+  if(next>=SLIDES.length){
+    const s=document.getElementById('story');
+    s.classList.add('out');dotsEl.style.opacity='0';
+    setTimeout(()=>{s.style.display='none';dotsEl.style.display='none';revealCard();},600);
+    return;
+  }
+  showSlide(next);
+}
+
+/* ══ CARD REVEAL ══ */
+function revealCard(){
+  startFloaters();
+  const cx=innerWidth/2,cy=innerHeight/2;
+  burst(cx,cy,150);
+  setTimeout(()=>burst(0,cy*.6,65),200);
+  setTimeout(()=>burst(innerWidth,cy*.6,65),380);
+  setTimeout(()=>burst(cx*.3,0,55),600);
+  setTimeout(()=>burst(cx*1.7,0,55),800);
+  document.getElementById('card').classList.add('visible');
+  ['e1','e2','e3','e4','e5','e6'].forEach((id,i)=>{const el=document.getElementById(id);if(el)setTimeout(()=>el.classList.add('show'),i*145+200);});
+  // show cake after other elements
+  setTimeout(()=>document.getElementById('cake-section').classList.add('show'),1200);
+  [1000,1800,2800,3800].forEach(t=>setTimeout(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight*.5,40),t));
+}
+
+/* ══ ENTRY ══ */
+let started=false;
+function go(){if(started)return;started=true;document.getElementById('intro').classList.add('hidden');setTimeout(()=>{const s=document.getElementById('story');s.classList.add('active');showSlide(0);s.addEventListener('click',handleStoryClick);s.addEventListener('touchend',e=>{e.preventDefault();handleStoryClick();});},750);}
+document.getElementById('intro').addEventListener('click',go);
+document.getElementById('intro').addEventListener('touchend',e=>{e.preventDefault();go();});
+</script>
+</body>
+</html>
